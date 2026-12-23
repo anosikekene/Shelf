@@ -57,12 +57,16 @@ cd ../client && npm install
 cd ../server
 cp .env.example .env
 # Open .env and fill in your own values
+    # Book API:https://console.cloud.google.com/apis/credentials
+    # Game API:https://gamebrain.co/api/console?plan=free
+    # Movie/Show API:https://www.themoviedb.org/settings/api
 
-# 4. Run the backend (from /server)
+# 4. Run the frontend (from /client, in a second terminal)
+npm start
+
+# 5. Run the backend (from /server)
 npm run dev
 
-# 5. Run the frontend (from /client, in a second terminal)
-npm start
 ```
 
 The app should now be running at `http://localhost:3000`.
