@@ -25,8 +25,9 @@ function Register() {
         setMessage("Registration successful!");
         localStorage.setItem("token", data.token);
         navigate(`/${data.user.username}`);
+        console.log(data);
       } else {
-        setMessage(data.message || "Login failed");
+        setMessage(data.message || "Registration failed");
       }
     } catch (err) {
       console.error(err);
