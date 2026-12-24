@@ -51,6 +51,10 @@ function LoginPage() {
         />
         <button type="submit">Login</button>
       </form>
+      <p>
+        Don't have an account?{" "}
+        <span onClick={() => navigate("/register")}>Register</span>
+      </p>
       {message && <p>{message}</p>}
     </div>
   );
