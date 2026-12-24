@@ -17,8 +17,7 @@ function DashboardContent() {
   const [followers, setFollowers] = useState([]);
   const [following, setFollowing] = useState([]);
   const [profileUser, setProfileUser] = useState(null);
-  const averageRating =
-    reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+  const averageRating = reviews.length ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
   const { refreshTrigger, currentUser, fetchUser, triggerRefresh } =
     useDashboard();
 
@@ -120,7 +119,7 @@ function DashboardContent() {
             <h4>Following</h4>
           </div>
           <div>
-            <h5>{averageRating.toFixed(2) || 0}</h5>
+            <h5>{averageRating}</h5>
             <h4>Avg. Rating</h4>
           </div>
           <div>
