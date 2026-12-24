@@ -45,6 +45,7 @@ I built this because on my free time I enjoy consuming many different forms of m
 ### Setup
 
 ```bash
+# 0. Make sure your IP is on MongoDB Access List
 # 1. Clone the repo
 git clone https://github.com/anosikekene/Shelf.git
 cd Shelf
@@ -66,6 +67,7 @@ npm start
 
 # 5. Run the backend (from /server)
 npm run dev
+
 
 ```
 
