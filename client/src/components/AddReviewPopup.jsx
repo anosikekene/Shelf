@@ -3,7 +3,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDashboard } from "../context/DashboardContext";
 import "./AddReviewPopup.css";
-function AddToShelf({
+import { useEffect, useRef } from "react";
+
+function AddToShelf({ // "I reviewed..." popup
   setIsPopupVisible,
   selectedItem,
   triggerRefresh,
@@ -91,28 +93,85 @@ function AddToShelf({
   );
 }
 
-function MediaResultList({ data, onselect }) {
-  return data.map((result) => (
-    <div key={result.id} className="result-container">
-      <div className="result-row" onClick={() => onselect(result)}>
-        <img className="search-img" src={result.poster} alt={result.title} />
-        <p>{`${result.title}${result.releaseDate ? ` (${result.releaseDate.slice(0, 4)})` : ""}`}</p>
+function SearchResults({ type, query, onselect }) {
+  const [results, setResults] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const containerRef = useRef(null);
+  const sentinelRef = useRef(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadPage() {
+      setLoading(true);
+      setError("");
+      try {
+        const res = await fetch(
+          `http://localhost:3000/${type}/search?title=${encodeURIComponent(query)}&page=${page}`,
+          { signal: controller.signal },
+        );
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const data = await res.json();
+        setResults((prev) => [...prev, ...data.results]);
+        setHasMore(data.hasMore);
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setError("Something went wrong. Try again.");
+          setHasMore(false);
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    loadPage();
+    return () => controller.abort();
+  }, [type, query, page]);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || results.length === 0) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !loading && hasMore) setPage((p) => p + 1);
+      },
+      { root: containerRef.current, rootMargin: "100px" },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [loading, hasMore, results.length]);
+
+  return (
+    <div ref={containerRef} className="search-results">
+      {results.map((result) => (
+        <div key={`${result.type}:${result.id}`} className="result-container">
+          <div className="result-row" onClick={() => onselect(result)}>
+            <img className="search-img" src={result.poster} alt={result.title} />
+            <p>{`${result.title}${result.releaseDate ? ` (${result.releaseDate.slice(0, 4)})` : ""}`}</p>
+          </div>
+        </div>
+      ))}
+      <div aria-live="polite">
+        {loading && <p>Loading...</p>}
+        {error && <p>{error}</p>}
       </div>
+      <div ref={sentinelRef} style={{ height: 1 }} />
     </div>
-  ));
+  );
 }
 
 function SearchBar({ triggerRefresh, setShowPopup, type }) {
   const [query, setQuery] = useState("");
-  const [data, setData] = useState([]);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState("");
 
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") {
-      debounceSearch(e.target.value);
-    }
-  };
+
+const handleKeyDown = (e) => {
+  if (e.key === "Enter") setSubmittedQuery(e.target.value.trim());
+};
+
 
   function handleSelectedItem(result) {
     setSelectedItem(result);
@@ -120,27 +179,7 @@ function SearchBar({ triggerRefresh, setShowPopup, type }) {
     setIsPopupVisible(true);
   }
 
-  const debounceSearch = async (searchInput) => {
-    try {
-      const response = await fetch(
-        `http://localhost:3000/${type}/search?title=${searchInput}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
-      );
-      const searchResponse = await response.json();
-      if (response.ok) {
-        setData(searchResponse);
-      } else {
-        alert("Search Failed!");
-      }
-    } catch (err) {
-      console.log(err);
-    }
-  };
+  
   return (
     <div>
       <div className="popup-info">
@@ -153,10 +192,14 @@ function SearchBar({ triggerRefresh, setShowPopup, type }) {
         ></input>
       </div>
       <div>
-        <MediaResultList
-          data={data}
-          onselect={handleSelectedItem}
-        ></MediaResultList>
+        {submittedQuery.length >= 2 && (
+          <SearchResults
+            key={`${type}:${submittedQuery}`}
+            type={type}
+            query={submittedQuery}
+            onselect={handleSelectedItem}
+          />
+        )}
       </div>
       <div className="add-to-shelf">
         {isPopupVisible && (
@@ -172,18 +215,18 @@ function SearchBar({ triggerRefresh, setShowPopup, type }) {
   );
 }
 
-function AddReviewPopup({ setShowPopup }) {
+function AddReviewPopup({ setShowPopup }) { // Add to Shelf popup
   const handleClose = () => {
     setIsPopupVisible(false);
     setSelectedReview(null);
   };
-  const {
+  const { // pulling variables from DashboardContext
     triggerRefresh,
     setIsPopupVisible,
     selectedReview,
     setSelectedReview,
   } = useDashboard();
-  const [type, setType] = useState("tvMovies");
+  const [type, setType] = useState("media");
   return (
     <div className="popup-container">
       <div className="popup-content">
@@ -201,9 +244,9 @@ function AddReviewPopup({ setShowPopup }) {
         ) : (
           <div>
             <div className="media-btn">
-              <button onClick={() => setType("media")}>Movies/TV</button>
-              <button onClick={() => setType("games")}>Video Games</button>
-              <button onClick={() => setType("books")}>Books</button>
+              <button onClick={() => setType("movie")}>Movies/TV</button>
+              <button onClick={() => setType("game")}>Video Games</button>
+              <button onClick={() => setType("book")}>Books</button>
             </div>
             <SearchBar
               type={type}
