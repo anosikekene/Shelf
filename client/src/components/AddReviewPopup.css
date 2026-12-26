@@ -132,7 +132,11 @@
   background-color: #228b22;
 }
 
-/* Search Results */
+.search-results {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
 .result-container {
   margin-bottom: 0.5rem;
 }

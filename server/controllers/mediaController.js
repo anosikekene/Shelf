@@ -14,50 +14,30 @@ exports.getAllMedia = async (req, res) => {
 };
 
 //http://localhost:3000/media/search?title=
+const adapters = {
+  movie: require('../utils/tmdbClient'),
+  book: require('../utils/googleBooksClient'),
+  game: require('../utils/gbClient'),
+};
+
 exports.searchMedia = async (req, res) => {
-  const { title } = req.query;
-  if (!title) return res.status(400).json({ error: "Title is required" });
+  const type = req.baseUrl.replace("/", "");  
+
+ const adapter = adapters[req.mediaType];
+if (!adapter) {
+  return res.status(400).json({ error: `Unknown media type: ${req.mediaType}` });
+}
+  const q = (req.query.title || "").trim();
+  if (q.length < 2) return res.json({ results: [], hasMore: false });
+
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
 
   try {
-    let results;
-    switch (req.baseUrl) {
-      case "/media":
-        results = await tmdb.search(title);
-        break;
-      case "/games":
-        results = await gb.search(title);
-        break;
-      case "/books":
-        results = await books.search(title);
-        break;
-    }
-    const simplified = results.slice(0, 8).map((item) => ({
-      id: item.id,
-      title: item.title || item.name || item.volumeInfo?.title,
-      type:
-        req.baseUrl === "/games"
-          ? "game"
-          : item.media_type || item.volumeInfo?.printType?.toLowerCase(),
-      releaseDate:
-        item.release_date ||
-        item.first_air_date ||
-        String(item.year) ||
-        item.volumeInfo?.publishedDate,
-      averageRating:
-        item.vote_average ||
-        item.rating?.mean * 10 ||
-        item.volumeInfo?.averageRating ||
-        null,
-      poster: item.poster_path
-        ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
-        : item.image || item.volumeInfo?.imageLinks?.smallThumbnail,
-    }));
+    res.json(await adapter.search(q, page));
+  } catch (err) {
 
-    res.json(simplified);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Failed to fetch media" });
-  }
+  res.status(502).json({ error: "Search provider failed" });
+}
 };
 
 exports.getMediaReviews = async (req, res) => {
