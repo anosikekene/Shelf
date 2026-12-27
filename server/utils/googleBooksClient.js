@@ -15,8 +15,6 @@ exports.search = async (query, page) => {
   });
 
   const items = data.items || []; // Google omits `items` entirely when there are no results
-
-
   return {
     results: items.map((b) => ({
       id: b.id,

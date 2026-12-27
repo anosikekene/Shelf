@@ -19,9 +19,8 @@ exports.search = async (query, page) => {
     },
   });
 
-    // console.log("GameBrain sample:", JSON.stringify(data).slice(0, 400)); 
-
   const items = data.results || [];
+  // console.log(items);
 
   return {
     results: items.map((g) => ({
@@ -30,6 +29,7 @@ exports.search = async (query, page) => {
       type: "game", 
       poster: g.image ?? null,
       releaseDate: g.year != null ? String(g.year) : null, 
+      genres: (g.genres ?? []).map((x) => (typeof x === "string" ? x : x.name)).filter(Boolean),
     })),
     hasMore: items.length === PAGE_SIZE && offset + PAGE_SIZE <= MAX_OFFSET,
   };

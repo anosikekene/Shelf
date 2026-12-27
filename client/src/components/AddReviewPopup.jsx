@@ -101,9 +101,11 @@ function SearchResults({ type, query, onselect }) {
   const [error, setError] = useState("");
   const containerRef = useRef(null);
   const sentinelRef = useRef(null);
+  const TYPE_LABELS = { movie: "Movie", tv: "TV", book: "Book", game: "Game" };
 
   useEffect(() => {
     const controller = new AbortController();
+
     async function loadPage() {
       setLoading(true);
       setError("");
@@ -112,6 +114,7 @@ function SearchResults({ type, query, onselect }) {
           `http://localhost:3000/${type}/search?title=${encodeURIComponent(query)}&page=${page}`,
           { signal: controller.signal },
         );
+        // console.log("Search results:", res);
         if (!res.ok) throw new Error(`Request failed: ${res.status}`);
         const data = await res.json();
         setResults((prev) => [...prev, ...data.results]);
@@ -142,16 +145,37 @@ function SearchResults({ type, query, onselect }) {
     return () => observer.disconnect();
   }, [loading, hasMore, results.length]);
 
-  return (
+  return ( 
     <div ref={containerRef} className="search-results">
       {results.map((result) => (
-        <div key={`${result.type}:${result.id}`} className="result-container">
-          <div className="result-row" onClick={() => onselect(result)}>
-            <img className="search-img" src={result.poster} alt={result.title} />
-            <p>{`${result.title}${result.releaseDate ? ` (${result.releaseDate.slice(0, 4)})` : ""}`}</p>
-          </div>
-        </div>
+      <div key={`${result.type}:${result.id}`} className="result-container">
+  <div className="result-row" onClick={() => onselect(result)}>
+    {result.poster ? (
+      <img className="search-img" src={result.poster} alt="" />
+    ) : (
+      <div className="no-image" />
+    )}
+
+    <div className="result-info">
+      <div className="result-top">
+        <p className="result-title">{result.title}</p>
+        <span className={`type-tag type-${result.type}`}>
+          {TYPE_LABELS[result.type] ?? result.type}
+        </span>
+      </div>
+
+      {result.releaseDate && (
+        <p className="result-date">{result.releaseDate.slice(0, 4)}</p>
+      )}
+
+      {result.genres?.length > 0 && (
+        <p className="result-genres">{result.genres.slice(0, 2).join(" · ")}</p>
+      )}
+    </div>
+  </div>
+</div>
       ))}
+      
       <div aria-live="polite">
         {loading && <p>Loading...</p>}
         {error && <p>{error}</p>}
@@ -230,7 +254,7 @@ function AddReviewPopup({ setShowPopup }) { // Add to Shelf popup
     selectedReview,
     setSelectedReview,
   } = useDashboard();
-  const [type, setType] = useState("media");
+  const [type, setType] = useState("movie");
   return (
     <div className="popup-container">
       <div className="popup-content">
