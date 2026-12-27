@@ -214,7 +214,11 @@ const handleKeyDown = (e) => {
     </div>
   );
 }
-
+const TYPES = [
+  { value: "movie", label: "Movies/TV" },
+  { value: "game", label: "Video Games" },
+  { value: "book", label: "Books" },
+];
 function AddReviewPopup({ setShowPopup }) { // Add to Shelf popup
   const handleClose = () => {
     setIsPopupVisible(false);
@@ -244,9 +248,17 @@ function AddReviewPopup({ setShowPopup }) { // Add to Shelf popup
         ) : (
           <div>
             <div className="media-btn">
-              <button onClick={() => setType("movie")}>Movies/TV</button>
-              <button onClick={() => setType("game")}>Video Games</button>
-              <button onClick={() => setType("book")}>Books</button>
+              {TYPES.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  className={type === t.value ? "active" : ""}
+                  aria-pressed={type === t.value}
+                  onClick={() => setType(t.value)}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
             <SearchBar
               type={type}

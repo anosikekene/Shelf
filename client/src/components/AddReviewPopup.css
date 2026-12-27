@@ -132,6 +132,10 @@
   background-color: #228b22;
 }
 
+.media-btn button.active {
+  background-color: #228b22;
+}
+
 .search-results {
   max-height: 400px;
   overflow-y: auto;
