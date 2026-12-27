@@ -145,23 +145,73 @@
   margin-bottom: 0.5rem;
 }
 
-.result-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.5rem;
-  cursor: pointer;
-  border-radius: 6px;
-  transition: background-color 0.3s ease;
-}
-
 .result-row:hover {
   background-color: #228b22;
 }
 
-.search-img {
+.result-row {
+  display: flex;
+  align-items: center;   
+  gap: 12px;            
+  cursor: pointer;
+   border-radius: 6px;
+  transition: background-color 0.3s ease;
+}
+
+.search-img,
+.no-image {
   width: 50px;
+  height: 75px;
+  flex-shrink: 0;    
+  object-fit: cover;     
   border-radius: 4px;
+}
+
+.no-image {
+  background: #ddd;
+}
+
+.result-info {
+  min-width: 0;         
+}
+
+.result-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.result-date {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+}
+
+.result-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.type-tag {
+  flex-shrink: 0;          
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #eee;
+  color: #333;
+}
+
+.type-movie { background: #e3ecff; color: #1e3a8a; }
+.type-tv    { background: #f1e4ff; color: #5b21b6; }
+.type-book  { background: #e2f6e9; color: #166534; }
+.type-game  { background: #ffe9d6; color: #9a3412; }
+
+.result-genres {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #777;
 }
 
 @media (max-width: 700px) {
